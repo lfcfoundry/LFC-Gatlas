@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.25.0838: highway switches and two new looks, City lights and Landscape; pale Hexagons in very quick zooms fixed. City lights draws 13 to 22% slower than Night on a test computer.
 - 2026.12.25.0215: hexagons change size smoothly even in very fast zooms, and old county counts no longer stay on the Gravity map.
 - 2026.12.25.0110: the map opens sooner (first picture 572 ms, was 1,069, in Firefox on a test computer), new places finish sooner, the data is smaller and Styles stripes no longer jump.
 - 2026.12.25.0029: the Styles looks are drawn in a new way made for phones, not yet proven on one. Dragging them across a few states is a little slower (about 21 against 24 FPS on a test computer).

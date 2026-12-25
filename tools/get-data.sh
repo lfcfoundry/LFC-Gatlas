@@ -18,7 +18,13 @@ for f in maps.json sources.json us-states.lfcg us-counties.lfcg us-tracts.lfcg u
   if [ -n "$GEO_LAYERS_NEW" ]; then cp "$GEO_LAYERS_NEW/$f" data/new/$f; else curl -fsS -o data/new/$f "https://raw.githubusercontent.com/lfcfoundry/geo-layers/$NEW/$f"; fi
 done
 # the smaller dots and hexagons are published with the page in JS-modules
-JSM=4d490926aefc45e635cf4fa18b535414008d55a5   # JS-modules commit
+JSM=bf27245b17fc4743b1cbfcaece8444f6747f3287   # JS-modules commit
 for f in us-dots.lfcp us-hexagons.lfcp; do
   if [ -n "$POINTS" ]; then cp "$POINTS/$f" data/new/$f; else curl -fsS -o data/new/$f "https://raw.githubusercontent.com/lfcfoundry/JS-modules/$JSM/testers/united-states-map/data/2026.12.25.0018/$f"; fi
 done
+
+# highway lines, published with the page in JS-modules
+mkdir -p data/new/highways
+for f in interstates us-highways state-highways; do for g in "$f" "$f-overview"; do
+  if [ -n "$HIGHWAYS" ]; then cp "$HIGHWAYS/us-$g.lfcg" data/new/highways/; else curl -fsS -o "data/new/highways/us-$g.lfcg" "https://raw.githubusercontent.com/lfcfoundry/JS-modules/$JSM/testers/united-states-map/data/highways/us-$g.lfcg"; fi
+done; done

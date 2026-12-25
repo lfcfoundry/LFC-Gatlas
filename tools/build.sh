@@ -27,12 +27,14 @@ python3 "$R/tools/pack.py" "$V"
 F=web/pub/united-states-map
 for p in px21 px22 px23 pxo px24 px25 px26 px27 px28 px29 px30 pxq pxq2 px31 px32 pxshare px33 px34 px35 px36 pxu pxn pxs2 pxsa pxsb pxsc px41 px44; do python3 "$P/$p.py" "$F/map-zoom-$V.js"; done
 python3 "$P/px45.py" "$F/map-layers-$V.js"
+python3 "$P/px46.py" "$F/map-layers-$V.js"
 python3 "$P/pxr.py" "$F/map-zoom-$V.js" "$F/map-layers-$V.js"
 python3 "$P/pxv.py" web/pub/united-states-map.html "$F/map-zoom-$V.js" "$F/map-looks-$V.js" "$F/map-measure-$V.js"
 python3 "$P/pxg2.py" "$F/map-ground-$V.js"
 for f in "$F"/*.js; do node --check "$f"; done
 node --check "$F/map-layers-$V.js"
 node --check "web/pub/united-states-map/map-zoom-$V.js"
+python3 "$P/pxe.py" "$F/map-zoom-$V.js"
 # smaller data files, then the quicker opening with its ready-made first picture
 python3 "$R/tools/small-files.py" web/pub/united-states-map.html web/pub/united-states-map/data
 python3 "$P/px50.py" "$F/map-zoom-$V.js"
@@ -40,6 +42,16 @@ node --check "$F/map-zoom-$V.js"
 python3 "$P/pto.py" web/pub/united-states-map.html "$V"
 cp "$R/src/baked/us-opening.bin" "$F/us-opening-$V.bin"
 cp "$R/src/baked/us-first-cities.json" "$F/us-first-cities-$V.json"
+# highways, then the City lights and Landscape looks
+cp "$R/src/extra/map-roads.js" "$F/map-roads-$V.js"
+python3 "$P/pxroads.py" web/pub "$V"
+python3 "$P/px47.py" "$F/map-zoom-$V.js" "$F/map-roads-$V.js"
+cp "$R/src/extra/map-lights.js" "$F/map-lights-$V.js"
+cp "$R/src/baked/us-lights.bin" "$F/us-lights-$V.bin"
+python3 "$P/pxlooks.py" web/pub "$V"
+python3 "$P/pxlayer.py" web/pub
+for f in "$F"/*.js; do node --check "$f"; done
+mkdir -p "$F/data/highways"; cp "$R"/data/new/highways/*.lfcg "$F/data/highways/"
 # a test copy: the automatic-browser flag off
 sed -e 's|<script src|<script>Object.defineProperty(Navigator.prototype,"webdriver",{get:()=>false})</script><script src|' web/pub/united-states-map.html > web/pub/t-united-states-map.html
 echo "built $V in $B/web/pub"
