@@ -1,3 +1,4 @@
+# Runs when the approved version changes. The repo's Pages source must be "GitHub Actions".
 name: Publish the map page
 on:
   push:
