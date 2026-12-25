@@ -50,6 +50,16 @@ cp "$R/src/extra/map-lights.js" "$F/map-lights-$V.js"
 cp "$R/src/baked/us-lights.bin" "$F/us-lights-$V.bin"
 python3 "$P/pxlooks.py" web/pub "$V"
 python3 "$P/pxlayer.py" web/pub
+python3 "$P/px48.py" "$F/map-zoom-$V.js"
+python3 "$P/pxm.py" "$F/map-zoom-$V.js"
+python3 "$P/px52.py" "$F/map-zoom-$V.js"
+python3 "$P/px49.py" web/pub/united-states-map.html
+# census blocks on close up, then calmer place names
+python3 "$P/pg1.py" web/pub "$V"
+python3 "$P/pg2.py" web/pub "$V"
+python3 "$P/exb.py" web/pub "$V"
+python3 "$P/calm-names-a.py" "$F/map-zoom-$V.js"
+python3 "$P/calm-names-b.py" "$F/map-zoom-$V.js"
 for f in "$F"/*.js; do node --check "$f"; done
 mkdir -p "$F/data/highways"; cp "$R"/data/new/highways/*.lfcg "$F/data/highways/"
 # a test copy: the automatic-browser flag off
