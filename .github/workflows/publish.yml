@@ -2,7 +2,7 @@ name: Publish the map page
 on:
   push:
     branches: [main]
-    paths: [PUBLIC_VERSION]
+    paths: [PUBLIC_VERSION, .github/workflows/publish.yml]
   workflow_dispatch:
 permissions:
   contents: read
