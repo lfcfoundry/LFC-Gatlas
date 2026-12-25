@@ -33,6 +33,7 @@ Building the version in `PUBLIC_VERSION` gives a page identical, byte for byte, 
 - `src/extra/` highways and the City lights look
 - `src/own-data/` the "Your data" panel (paste your own table); `src/own-data-source/` C source of its file reader
 - `src/steps/` the newest patches and files (looks, Animate), applied last by `tools/build.sh`
+- `release/` from 2026.12.25.1629: the exact tested files, fetched from JS-modules at a fixed commit and checked byte for byte (their readable source is kept there and in the map modules)
 - `tools/`, `test/` build, serve and browser checks
 
 Map layers live in [geo-layers](https://github.com/lfcfoundry/geo-layers), census blocks in [geo-blocks](https://github.com/lfcfoundry/geo-blocks).

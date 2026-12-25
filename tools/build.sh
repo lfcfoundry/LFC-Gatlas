@@ -5,6 +5,8 @@ set -e
 R=$(cd "$(dirname "$0")/.." && pwd)
 V=${1:-$(TZ=America/Detroit date +%Y.%m.%d.%H%M)}
 [ -f "$R/data/maps/maps.json" ] || { echo "no data: run sh tools/get-data.sh first"; exit 1; }
+# a version listed in release/ is built from its base version, then overlaid with its tested files
+if [ -f "$R/release/$V.from" ]; then read -r C BASE < "$R/release/$V.from"; sh "$0" "$BASE" && exec sh "$R/tools/overlay.sh" "$V"; exit 1; fi
 B="$R/build"; rm -rf "$B"; mkdir -p "$B/web/us" "$B/web/styles" "$B/web/geo/maps"
 cp -r "$R"/src/map/. "$B/web/us/"
 cp "$R"/src/styles/map-styles.js "$R"/src/styles/earcut.min.js "$B/web/styles/"
