@@ -18,7 +18,7 @@ for f in maps.json sources.json us-states.lfcg us-counties.lfcg us-tracts.lfcg u
   if [ -n "$GEO_LAYERS_NEW" ]; then cp "$GEO_LAYERS_NEW/$f" data/new/$f; else curl -fsS -o data/new/$f "https://raw.githubusercontent.com/lfcfoundry/geo-layers/$NEW/$f"; fi
 done
 # the smaller dots and hexagons are published with the page in JS-modules
-JSM=main
+JSM=4d490926aefc45e635cf4fa18b535414008d55a5   # JS-modules commit
 for f in us-dots.lfcp us-hexagons.lfcp; do
   if [ -n "$POINTS" ]; then cp "$POINTS/$f" data/new/$f; else curl -fsS -o data/new/$f "https://raw.githubusercontent.com/lfcfoundry/JS-modules/$JSM/testers/united-states-map/data/2026.12.25.0018/$f"; fi
 done
