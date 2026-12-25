@@ -1,0 +1,29 @@
+#!/bin/sh
+# Builds the public United States map page: sh tools/build.sh [VERSION] -> build/web/pub/
+# Run tools/get-data.sh once first. NOMELT=1 leaves out the melt between levels, NOCALM=1 the calm names.
+set -e
+R=$(cd "$(dirname "$0")/.." && pwd)
+V=${1:-$(TZ=America/Detroit date +%Y.%m.%d.%H%M)}
+[ -f "$R/data/maps/maps.json" ] || { echo "no data: run sh tools/get-data.sh first"; exit 1; }
+B="$R/build"; rm -rf "$B"; mkdir -p "$B/web/us" "$B/web/styles" "$B/web/geo/maps"
+cp -r "$R"/src/map/. "$B/web/us/"
+cp "$R"/src/styles/map-styles.js "$R"/src/styles/earcut.min.js "$B/web/styles/"
+cp "$R"/src/styles/earcut-LICENSE.txt "$B/"
+cp "$R"/src/reader/geo2.js "$R"/src/reader/geo2.wasm "$B/web/geo/"
+cp "$R"/data/maps/* "$R"/data/hexagons/*.bin "$B/web/geo/maps/"
+cd "$B"; P="$R/src/zoom/patches"; OUT=web/us/map-zoom.js
+# the drawing code is base.js with numbered changes applied in this order
+python3 "$P/px1.py" "$R/src/zoom/base.js" $OUT
+for p in px3 px4 px5 px6 px7 px9 px10 px11 px12 px13 pxl pxs pxw px14 px15 px16 px17; do
+  [ $p != px9 ] || python3 "$P/px8.py" $OUT
+  python3 "$P/$p.py" $OUT
+done
+if [ -z "$NOMELT" ]; then python3 "$P/pxf.py" $OUT; python3 "$P/px18.py" $OUT; fi
+python3 "$P/pxg.py" $OUT
+node --check $OUT
+python3 "$R/tools/pack.py" "$V"
+[ -n "$NOCALM" ] || python3 "$R/src/zoom/calmpatch.py" web/pub web/pub "$V"
+node --check "web/pub/united-states-map/map-zoom-$V.js"
+# a test copy: the automatic-browser flag off
+sed -e 's|<script src|<script>Object.defineProperty(Navigator.prototype,"webdriver",{get:()=>false})</script><script src|' web/pub/united-states-map.html > web/pub/t-united-states-map.html
+echo "built $V in $B/web/pub"

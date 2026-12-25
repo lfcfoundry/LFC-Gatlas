@@ -1,0 +1,6 @@
+// the width of the hexagons on screen all along the page's own zoom test, in real time
+const {open,until}=require('../tools/browsers.cjs');(async()=>{const [,,B,U='pub/united-states-map.html',MS='5000']=process.argv;const b=await open(B,{w:+process.argv[4]||1536,h:+process.argv[5]||827,dpr:1});await b.go('http://localhost:8124/'+U);await until(b,'!!(window.done||window.err)',50);
+console.log(b.name,await b.ev(`(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),q=document.querySelector('#ok');if(q&&!document.querySelector('#terr').hidden)q.click();tuck(true);await setKind('hex');await map.home(0);const [px,py]=await map.project([[-75.16,39.95]]),h={...map.at()};h.z=innerWidth/(55/map.unitKm);for(let i=0;i<60&&(map.loading.left||map.busy);i++)await w(100);await w(2500);const key=t=>JSON.stringify([...t.g.I].map((v,i)=>[v,t.g.J[i],t.g.cnt[i],t.g.sums.map(u=>Math.round(u[i]))]).sort());
+const big=new Map();for(const [k,t] of layer.tiles)if(t.keep&&t.g)big.set(k,[key(t),t]);
+
+for(let i=0;i<80&&layer.sets.length<(innerWidth<500?2:3);i++)await w(100);const r={};for(const [k,q] of layer.stock){let s=0,c=0;for(const v of q.sums[0])s+=v;for(const v of q.cnt)c+=v;(r[q.part]||=[]).push([q.s,s,c])}return JSON.stringify(r)})()`));await b.end();process.exit()})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)})

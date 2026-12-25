@@ -1,0 +1,36 @@
+# LFC-Gatlas
+
+Fast, good-looking maps of the United States in the browser, from the whole country down to neighborhoods.
+One page draws counts and survey figures on states, counties, tracts, block groups and hexagons, with several looks, calm place names and no server behind it.
+Map files use the LFCP-geo format and are read piece by piece.
+
+Live page: https://lfcfoundry.github.io/JS-modules/testers/united-states-map.html
+
+## Why it exists
+
+Web maps usually need a tile server, a large library, or both. These maps are plain files on any web host, and the page fetches only what is on screen.
+
+## Build
+
+Needs Python 3, Node and curl.
+
+```sh
+sh tools/get-data.sh      # once: map data from lfcfoundry/geo-layers
+sh tools/build.sh         # -> build/web/pub/united-states-map.html
+node tools/serve.cjs      # then open http://localhost:8124/pub/united-states-map.html
+```
+
+Building version `2026.12.24.1924` gives a page identical, byte for byte, to the one packed for release under that number.
+
+## What is where
+
+- `src/map/` the page and its parts
+- `src/zoom/` the drawing and zoom code: `base.js` plus numbered changes in `patches/`
+- `src/styles/` the looks
+- `src/reader/` the map file reader, C source and `build.sh` for the WebAssembly (rebuild is byte-identical)
+- `data/hexagons/` ready-made coarse hexagons
+- `tools/`, `test/` build, serve and browser checks
+
+Map layers live in [geo-layers](https://github.com/lfcfoundry/geo-layers), census blocks in [geo-blocks](https://github.com/lfcfoundry/geo-blocks).
+
+MIT License. Outside code and data: [THIRD-PARTY.md](THIRD-PARTY.md).
