@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sh tools/get-data.sh
       - run: cd data/maps && sha256sum -c --quiet ../SHA256SUMS
+      - run: cd data/new && sha256sum -c --quiet ../SHA256SUMS-new
       - run: sh tools/build.sh "$(cat PUBLIC_VERSION)"
       - run: cd build/web/pub && rm t-united-states-map.html && cp united-states-map.html index.html
       - uses: actions/upload-pages-artifact@v3

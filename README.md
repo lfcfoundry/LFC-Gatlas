@@ -29,6 +29,7 @@ Building the version in `PUBLIC_VERSION` gives a page identical, byte for byte, 
 - `src/styles/` the looks
 - `src/reader/` the map file reader, C source and `build.sh` for the WebAssembly (rebuild is byte-identical)
 - `data/hexagons/` ready-made coarse hexagons
+- `src/baked/` the ready-made first picture, made by running the page in Firefox; redo it when the opening view or data changes
 - `tools/`, `test/` build, serve and browser checks
 
 Map layers live in [geo-layers](https://github.com/lfcfoundry/geo-layers), census blocks in [geo-blocks](https://github.com/lfcfoundry/geo-blocks).

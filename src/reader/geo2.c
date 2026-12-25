@@ -32,6 +32,8 @@ EX(head) uint32_t head(const uint8_t*raw,uint32_t ns){untight();const uint32_t*n
  return 0;}
 #include "tight.h"
 #include "body.h"
+#include "dots.h"
+#include "links.h"
 // ---- tight files: code tables shared by the whole file (0 fine outlines, 1 blocks, 2 numbers) ----
 static Set TS[3];static void untight(void){TS[0].tab=TS[1].tab=TS[2].tab=0;}static const uint8_t*plan_;static uint32_t nplan;
 EX(tables) uint32_t tables(const uint8_t*raw,uint32_t ns,uint32_t which){const uint8_t*p=SEC(raw,4,ns),*e=p+((const uint32_t*)raw)[4];if(e-p<4||p[0]!='T'||p[1]!='G'||p[2]!='T'||p[3]!='1')return 1;p+=4;static const uint32_t need[2]={KDET,KBODY};for(uint32_t w=0;w<3;w++){uint32_t nk,nT;if(e-p<8)return 2;__builtin_memcpy(&nk,p,4);__builtin_memcpy(&nT,p+4,4);p+=8;if(nk>1u<<24||nT>256||(uint64_t)(e-p)<nk+256ull*nT||w<2&&nk!=need[w])return 3;
@@ -145,3 +147,9 @@ EX(tally) uint32_t tally_(const double*v,uint32_t n,double bl,double k,double lo
 EX(plain) uint32_t plain_(const double*v,const uint32_t*ord,uint32_t m,double bl,double k,uint8_t*o){uint32_t at=brk_,hz=(m+7)>>3,hole=0,ok=1;uint8_t*H=alloc_(hz+8);memset(H,0,hz);uint32_t*a=alloc_(4*m+32);int64_t mx=0,mn=0;for(uint32_t i=0;i<m;i++){double x=v[ord[i]];if(x!=x||x==bl){hole=1;H[i>>3]|=1<<(i&7);a[i]=0;continue;}double y=k==1?x:__builtin_floor(x*k+.5);int64_t q=(int64_t)y;if(q>mx)mx=q;if(q<mn)mn=q;a[i]=(uint32_t)q;}
  if(mx>=(1ll<<31)-1||mn<=-(1ll<<30)){brk_=at;return 0;}uint32_t way=2;if(mn<0){way=0;mx=0;for(uint32_t i=0;i<m;i++){int32_t q=(int32_t)a[i];uint32_t u=((uint32_t)q<<1)^(uint32_t)(q>>31);if(hole&&(H[i>>3]>>(i&7)&1))u=0;a[i]=u;if(u>mx)mx=u;}}
  uint32_t W=0;while(W<4&&(uint64_t)mx>>(8*W))W++;uint8_t*c=o;c[0]=W|way<<4;c[1]=hole;c+=2;if(hole){__builtin_memcpy(c,H,hz);c+=hz;}for(uint32_t j=0;j<W;j++,c+=m){uint32_t s=8*j;for(uint32_t i=0;i<m;i++)c[i]=a[i]>>s;}brk_=at;return c-o;}
+
+// ---- point layers ----
+static Set DL[2],DT;EX(slot) void slot(uint32_t k){DL[k&1]=DT;}EX(dtab) int dtab(const uint8_t*p,uint32_t len,int32_t C){uint32_t nk=C<0?KLINK:KDOT(C);if(len<nk||(len-nk)%256)return 1;uint32_t nT=(len-nk)/256;for(uint32_t i=0;i<nk;i++)if(p[i]>=nT)return 2;uint32_t*T=alloc_((nT<<(PB+2))+8);const uint8_t*f=p+nk;for(uint32_t t=0;t<nT;t++){uint32_t at=0;for(uint32_t s=0;s<128;s++,f+=2){uint32_t q=f[0]|f[1]<<8;if(at+q>(1u<<PB))return 3;uint32_t v=s|q<<8;for(uint32_t i=0;i<q;i++)T[(t<<PB)+at++]=v|i<<20;}if(at!=(1u<<PB))return 4;}DT.map=p;DT.tab=T;return 0;}
+EX(dots) uint32_t dots_(const DB*B,const int32_t*S,const double*Q,const uint8_t*p,uint32_t len,uint32_t*row,double*code,int32_t*xy,int32_t*cols,uint8_t*hole,uint8_t*pj){if(len<4)return 1;CO c;start(&c,&DT,p,len);return dots(&c,B,S,Q,row,code,xy,cols,hole,pj,(uint8_t*)alloc_(B->n));}
+EX(links) uint32_t links_(uint32_t k,const uint8_t*p,uint32_t len,uint32_t n,uint32_t r0,uint32_t N,const uint8_t*pop,const uint32_t*tot,uint32_t*st,uint32_t*to,uint32_t*much,uint32_t cap){if(len<4)return 9;CO c;start(&c,&DL[k&1],p,len);return links(&c,n,r0,N,pop,tot,st,to,much,cap);}
+EX(popc) void popc(uint32_t n,const uint32_t*v,uint8_t*o){for(uint32_t i=0;i<n;i++)o[i]=MN(cl_(v[i]),23);}
