@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.25.1707: quicker Hexagon size changes. On phones the new gray look shows only the miles bar.
 - 2026.12.25.1629: you can set the Hexagon sizes. Worst Hexagon zoom pause is a bit longer (up to about 0.3 s), and the phone panel covers more until you tap Hide.
 - 2026.12.25.1353: five new looks ("Atlas" is now "Atlas border") and an Animate button that saves GIFs and videos. Street map zooms Hexagons more slowly than Atlas border; Hexagons no longer show hills in gaps, Canada or Mexico.
 - 2026.12.25.1332: new "Your data" panel: paste your own table and color the map with it. It stays on your device.
