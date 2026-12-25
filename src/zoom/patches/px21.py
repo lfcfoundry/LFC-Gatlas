@@ -1,0 +1,25 @@
+# even work in a zoom: the next picture is planned as soon as one is on show, a fixed step in or out, and its drawing is shared over the pictures left until it is needed.
+# window.EVEN = 0 turns it off. After px18 and pxg: python3 px21.py web/us/map-zoom.js
+import sys
+dst=sys.argv[1]; s=open(dst).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:90]); s=s.replace(a,b)
+r("  let zslice = 8e4; const zoomAhead = () => { const s = speed[2]; if (Math.abs(s) < 3e-4 || to || fly || o.sliced === 0 || !L[first].cells.some(c => c.state === 3)) return null;","""  let pace_ = 17; const REACH = 1.28, RUNG = 1.45; // a picture serves from a little over its own scale (never over it in a slow zoom) down to a REACH-th of it. The next one is a RUNG away, so the two overlap
+  // how long a picture still serves on the way ahead, in ms: until it is too coarse, or no longer covers the screen
+  const where = t => { const s = speed[2], g = (1 - Math.exp(-s * t)) / s, d = back(speed[0] * g / k, speed[1] * g / k); return { x: cx + d[0], y: cy + d[1] }; };
+  const lasts = (p, s) => { const EASE = Math.max(1, loose() * .985); let on = false; for (let t = 0; t < 900; t += 12) { const K = k * Math.exp(s * t), e = where(t), ok = K <= p.k * EASE && holds(p.b, rectOf(V(K, e.x, e.y, p.a), p.k, p.a), 2); if (ok) on = true; else if (on) return t; } return on ? 900 : 0; };
+  const ladder = () => { const s = speed[2]; if (Math.log(RUNG) / Math.abs(s) < pace_ * 3.5) return undefined; const EASE = Math.max(1, loose() * .985), inn = s > 0, now = best(); if (!now) return undefined; const kin = sheets.filter(p => p.era === era && p.b); let p = now, n = 0, due = 0, z = 0; const LEAD = Math.max(100, pace_ * 5);
+    if (!sharpNow()) { const kt = k * Math.exp(s * LEAD); z = limitK(inn ? kt * REACH * .97 : kt / EASE * 1.03); if (kin.some(q => q.k / z > .8 && q.k / z < 1.25 && holds(q.b, rectOf(V(kt, where(LEAD).x, where(LEAD).y, q.a), q.k, q.a), 8))) return null; due = performance.now() + LEAD; }
+    else for (;;) { const q = kin.filter(q => inn ? q.k > p.k * 1.2 && q.k < p.k * RUNG * 1.04 : q.k < p.k / 1.2 && q.k > p.k / RUNG / 1.04).sort((a, b) => inn ? b.k - a.k : a.k - b.k).find(q => { const t = Math.max(0, Math.log(inn ? q.k / REACH / k : k / q.k * REACH) / Math.abs(s)), e = where(t), z = inn ? Math.max(k, q.k / REACH) : q.k / REACH * 1.04; return holds(q.b, rectOf(V(z, e.x, e.y, q.a), q.k, q.a), 4); }); if (!q) break; p = q; if (++n > 1) return null; }
+    if (!z) { const t = lasts(p, s), K = k * Math.exp(s * Math.max(0, t - 20)); z = limitK(inn ? Math.min(p.k * RUNG, K * REACH * .97) : Math.max(p.k / RUNG, K / EASE * 1.03)); if (Math.abs(z / p.k - 1) < .03) return null; due = performance.now() + Math.max(t - 28, 50); } const a = where(Math.log(inn ? Math.max(1, z / REACH / k) : k / z * REACH) / Math.abs(s)), low = limitK(z / REACH), q = newSheet(z, a.x, a.y), b = rectOf(V(low, a.x, a.y, q.a), z, q.a), gx = clamp((q.pw - 4 - b[2] + b[0]) / 2 | 0, 0, 210), gy = clamp((q.ph - 4 - b[3] + b[1]) / 2 | 0, 0, 210); if (b[2] - b[0] > q.pw - 4 || b[3] - b[1] > q.ph - 4) { spare.push(q); return undefined; }
+    b[0] -= gx; b[2] += gx; b[1] -= gy; b[3] += gy; sheets.push(q); soften = o.rough !== false; wider = 1.1; hurry = rushed(); const t = task(q, b, b); soften = false; wider = 1; hurry = 1; t.rough = o.rough !== false; t.zoom = inn ? 1 : -1; t.due = due; m.rungs = (m.rungs || 0) + 1; window.EL && EL.push(['new', (k / k0).toFixed(1), (z / k0).toFixed(1), 'in', Math.round(due - performance.now()), 'ms', t.list.reduce((n, w) => n + w[0], 0), sharpNow() ? 'next' : 'catch up']); return t; };
+  // this picture's share of what is left to draw
+  const share = j => { if (!j.due) return zslice; let rest = 0; for (let i = j.i; i < j.list.length; i++) rest += j.list[i][0]; return clamp(rest / Math.max(1, (j.due - performance.now()) / pace_ - 2), 3e4, m.cap || 6e5); };
+  let zslice = 8e4; const zoomAhead = () => { const s = speed[2]; if (Math.abs(s) < 8e-5 || to || fly || o.sliced === 0 || !L[first].cells.some(c => c.state === 3)) return null; if (window.EVEN !== 0 && pace_ < 30) { const t = ladder(); if (t !== undefined) return t; } if (Math.abs(s) < 3e-4) return null;""")
+r("work_.zoom += doWork(job, 0, zslice);","work_.zoom += doWork(job, 0, share(job));")
+r("m.did = work_; governor(gap);","m.did = work_; if (gap < 300) pace_ += (gap - pace_) * .15; governor(gap);")
+r("if (job.done) job = null; } }","if (job.done) { window.EL && EL.push(['done', (k / k0).toFixed(1), (job.p.k / k0).toFixed(1), Math.round((job.due || 0) - performance.now())]); job = null; } } }")
+open(dst,'w').write(s); print('px21')
+s=open(dst).read(); r("if (act && !to && !fly && Math.abs(speed[2]) > 2e-4 && !m.still) {","if (act && !to && !fly && Math.abs(speed[2]) > 8e-5 && !m.still) {"); open(dst,'w').write(s)
+s=open(dst).read(); r("if (act && !to && !fly && !m.still && Math.abs(speed[2]) < 2e-4 &&","if (act && !to && !fly && !m.still && Math.abs(speed[2]) < 8e-5 &&"); open(dst,'w').write(s)

@@ -20,6 +20,7 @@ for p in px3 px4 px5 px6 px7 px9 px10 px11 px12 px13 pxl pxs pxw px14 px15 px16 
 done
 if [ -z "$NOMELT" ]; then python3 "$P/pxf.py" $OUT; python3 "$P/px18.py" $OUT; fi
 python3 "$P/pxg.py" $OUT
+for p in px21 px22 px23 pxo px24 px25 px26; do python3 "$P/$p.py" $OUT; done
 node --check $OUT
 python3 "$R/tools/pack.py" "$V"
 [ -n "$NOCALM" ] || python3 "$R/src/zoom/calmpatch.py" web/pub web/pub "$V"
