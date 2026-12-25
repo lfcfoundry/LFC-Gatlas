@@ -3,7 +3,7 @@
 | What | Where it is used | Terms |
 |---|---|---|
 | [earcut](https://github.com/mapbox/earcut) (Mapbox) | cuts shapes into triangles | ISC, `src/styles/earcut-LICENSE.txt` |
-| [Zstandard 1.5.7](https://github.com/facebook/zstd) (Meta) | compiled into the map file reader | BSD, `src/reader/ZSTD-LICENSE.txt` |
+| [Zstandard 1.5.7](https://github.com/facebook/zstd) (Meta) | compiled into the map file reader and the "Your data" readers | BSD, `src/reader/ZSTD-LICENSE.txt` |
 | U.S. Census Bureau shapes, counts, commuting, TIGER/Line roads and centers of population | map data | public domain |
 | Shaded Relief by Tom Patterson | hill pictures | public domain |
 | Natural Earth | neighbor countries | public domain |

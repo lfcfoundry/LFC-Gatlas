@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.25.1332: new "Your data" panel: paste your own table and color the map with it. It stays on your device.
 - 2026.12.25.1253: census blocks appear close up (loaded online) and zooms are gentler. About 7% slower in two moves in Firefox, a brief blank patch in one, and one half-second pause in WebKitGTK.
 - 2026.12.25.0838: highway switches and two new looks, City lights and Landscape; pale Hexagons in very quick zooms fixed. City lights draws 13 to 22% slower than Night on a test computer.
 - 2026.12.25.0215: hexagons change size smoothly even in very fast zooms, and old county counts no longer stay on the Gravity map.

@@ -31,6 +31,7 @@ Building the version in `PUBLIC_VERSION` gives a page identical, byte for byte, 
 - `data/hexagons/` ready-made coarse hexagons
 - `src/baked/` ready-made files: the first picture (made by running the page in Firefox; redo it when the opening view or data changes) and the city lights
 - `src/extra/` highways and the City lights look
+- `src/own-data/` the "Your data" panel (paste your own table); `src/own-data-source/` C source of its file reader
 - `tools/`, `test/` build, serve and browser checks
 
 Map layers live in [geo-layers](https://github.com/lfcfoundry/geo-layers), census blocks in [geo-blocks](https://github.com/lfcfoundry/geo-blocks).

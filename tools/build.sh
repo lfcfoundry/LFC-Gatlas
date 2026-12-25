@@ -60,6 +60,8 @@ python3 "$P/pg2.py" web/pub "$V"
 python3 "$P/exb.py" web/pub "$V"
 python3 "$P/calm-names-a.py" "$F/map-zoom-$V.js"
 python3 "$P/calm-names-b.py" "$F/map-zoom-$V.js"
+# the "Your data" panel
+python3 "$P/pxown.py" web/pub "$V"
 for f in "$F"/*.js; do node --check "$f"; done
 mkdir -p "$F/data/highways"; cp "$R"/data/new/highways/*.lfcg "$F/data/highways/"
 # a test copy: the automatic-browser flag off
