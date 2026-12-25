@@ -1,0 +1,29 @@
+name: Publish the map page
+on:
+  push:
+    branches: [main]
+    paths: [PUBLIC_VERSION]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tools/get-data.sh
+      - run: cd data/maps && sha256sum -c --quiet ../SHA256SUMS
+      - run: sh tools/build.sh "$(cat PUBLIC_VERSION)"
+      - run: cd build/web/pub && rm t-united-states-map.html && cp united-states-map.html index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web/pub
+      - id: deploy
+        uses: actions/deploy-pages@v4
