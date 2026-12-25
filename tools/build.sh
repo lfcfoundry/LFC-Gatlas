@@ -62,6 +62,9 @@ python3 "$P/calm-names-a.py" "$F/map-zoom-$V.js"
 python3 "$P/calm-names-b.py" "$F/map-zoom-$V.js"
 # the "Your data" panel
 python3 "$P/pxown.py" web/pub "$V"
+# later steps, kept as they were written (their shared-folder paths point at src/steps): five looks, faster Hexagons, border table limit, Animate
+rm -rf steps; cp -r "$R/src/steps" steps; grep -rl /mnt/project-files steps | xargs -r sed -i "s|/mnt/project-files|$PWD/steps|g"
+for s in pxlooks5 pxhexfast pg1c pxanim; do python3 "steps/maps-module/redraw-2026.12.24/$s.py" web/pub "$V"; done
 for f in "$F"/*.js; do node --check "$f"; done
 mkdir -p "$F/data/highways"; cp "$R"/data/new/highways/*.lfcg "$F/data/highways/"
 # a test copy: the automatic-browser flag off

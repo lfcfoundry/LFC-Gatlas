@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.25.1353: five new looks ("Atlas" is now "Atlas border") and an Animate button that saves GIFs and videos. Street map zooms Hexagons more slowly than Atlas border; Hexagons no longer show hills in gaps, Canada or Mexico.
 - 2026.12.25.1332: new "Your data" panel: paste your own table and color the map with it. It stays on your device.
 - 2026.12.25.1253: census blocks appear close up (loaded online) and zooms are gentler. About 7% slower in two moves in Firefox, a brief blank patch in one, and one half-second pause in WebKitGTK.
 - 2026.12.25.0838: highway switches and two new looks, City lights and Landscape; pale Hexagons in very quick zooms fixed. City lights draws 13 to 22% slower than Night on a test computer.
