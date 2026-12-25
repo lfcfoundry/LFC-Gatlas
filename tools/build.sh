@@ -25,7 +25,7 @@ python3 "$R/tools/pack.py" "$V"
 [ -n "$NOCALM" ] || python3 "$R/src/zoom/calmpatch.py" web/pub web/pub "$V"
 # later changes are written against the packed page, so they run after the calm names are in
 F=web/pub/united-states-map
-for p in px21 px22 px23 pxo px24 px25 px26 px27 px28 px29 px30 pxq; do python3 "$P/$p.py" "$F/map-zoom-$V.js"; done
+for p in px21 px22 px23 pxo px24 px25 px26 px27 px28 px29 px30 pxq pxq2 px31 px32 pxshare px33 px34 px35 px36 pxu; do python3 "$P/$p.py" "$F/map-zoom-$V.js"; done
 python3 "$P/pxr.py" "$F/map-zoom-$V.js" "$F/map-layers-$V.js"
 node --check "$F/map-layers-$V.js"
 node --check "web/pub/united-states-map/map-zoom-$V.js"
