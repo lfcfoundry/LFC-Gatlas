@@ -3,6 +3,7 @@
 Fast, good-looking maps of the United States in the browser, from the whole country down to neighborhoods.
 One page draws counts and survey figures on states, counties, tracts, block groups and hexbins, with several looks, calm place names and no server behind it.
 Map files use the LFCP-geo format and are read piece by piece.
+Zoomed in close, the map shows census blocks, loaded online as needed.
 
 Live page: https://lfcfoundry.github.io/LFC-Gatlas/united-states-map.html (also at https://lfcfoundry.github.io/JS-modules/testers/united-states-map.html)
 

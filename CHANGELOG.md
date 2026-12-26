@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.26.0012: the same numbers now get the same color, missed pieces are fetched again, and a new table reader. No gain yet in the longest pauses.
 - 2026.12.25.2309: you can zoom in closer and census blocks appear sooner. Dragging where blocks now show is slower (about 51 to 36 FPS in test Firefox at 8.7 miles wide), and some longest pauses grew (Gravity zoom about 0.30 to 0.34 s).
 - 2026.12.25.2205: census blocks stay on screen in quick drags. Some longest pauses grew, for example Styles zoom 0.24 to 0.37 s in Chromium and Places across states 0.07 to 0.13 s in Firefox.
 - 2026.12.25.2017: smoother zooms. Safari-type browsers move about 6% slower from city to suburbs, and the longest Places zoom pause grew a little (up to about 0.23 s).
