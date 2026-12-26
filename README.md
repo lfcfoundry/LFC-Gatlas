@@ -1,7 +1,7 @@
 # LFC-Gatlas
 
 Fast, good-looking maps of the United States in the browser, from the whole country down to neighborhoods.
-One page draws counts and survey figures on states, counties, tracts, block groups and hexagons, with several looks, calm place names and no server behind it.
+One page draws counts and survey figures on states, counties, tracts, block groups and hexbins, with several looks, calm place names and no server behind it.
 Map files use the LFCP-geo format and are read piece by piece.
 
 Live page: https://lfcfoundry.github.io/LFC-Gatlas/united-states-map.html (also at https://lfcfoundry.github.io/JS-modules/testers/united-states-map.html)
@@ -28,7 +28,7 @@ Building the version in `PUBLIC_VERSION` gives a page identical, byte for byte, 
 - `src/zoom/` the drawing and zoom code: `base.js` plus numbered changes in `patches/`
 - `src/styles/` the looks
 - `src/reader/` the map file reader, C source and `build.sh` for the WebAssembly (rebuild is byte-identical)
-- `data/hexagons/` ready-made coarse hexagons
+- `data/hexagons/` ready-made coarse hexbins
 - `src/baked/` ready-made files: the first picture (made by running the page in Firefox; redo it when the opening view or data changes) and the city lights
 - `src/extra/` highways and the City lights look
 - `src/own-data/` the "Your data" panel (paste your own table); `src/own-data-source/` C source of its file reader
