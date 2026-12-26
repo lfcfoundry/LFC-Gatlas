@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.26.0816: the Blended layer is removed.
 - 2026.12.26.0130: the looks' file names now match the names on screen.
 - 2026.12.26.0012: the same numbers now get the same color, missed pieces are fetched again, and a new table reader. No gain yet in the longest pauses.
 - 2026.12.25.2309: you can zoom in closer and census blocks appear sooner. Dragging where blocks now show is slower (about 51 to 36 FPS in test Firefox at 8.7 miles wide), and some longest pauses grew (Gravity zoom about 0.30 to 0.34 s).

@@ -3,7 +3,7 @@
 ## What LFC-Gatlas is
 Browser maps of the United States: states, counties, tracts, block groups, census blocks and hexbins, with several looks and layers, a "Your data" panel and Animate, read from plain LFCP-geo files with no server. `README.md` covers building, `CLAUDE.md` the working rules.
 
-## How this repo is built (as of 2026.12.26.0130)
+## How this repo is built (as of 2026.12.26.0816)
 - `PUBLIC_VERSION` names the published version. `release/<version>.from` gives a JS-modules commit and a base version; `release/<version>.sha256` lists the exact files.
 - `tools/build.sh` builds the base version from `src/`, then `tools/overlay.sh` lays the released files over it and checks every byte.
 - So the newest map code is NOT all in `src/`. Read the released files in JS-modules (`testers/united-states-map*`) to audit what is live.
