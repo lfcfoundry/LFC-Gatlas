@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.26.0840: three "Your data" fixes: imported text can no longer run code, repeated column names keep their data, and one-value colors work.
 - 2026.12.26.0816: the Blended layer is removed.
 - 2026.12.26.0130: the looks' file names now match the names on screen.
 - 2026.12.26.0012: the same numbers now get the same color, missed pieces are fetched again, and a new table reader. No gain yet in the longest pauses.

@@ -14,7 +14,7 @@ const read=text=>{text=String(text).replace(/^\uFEFF/,'');if(!text.trim())throw 
  if(q)throw Error('A quote is never closed, so the file cannot be read safely.');
  if(c!==''||row.length){row.push(c);out.push(row)}
  if(out.length<2)throw Error('The file needs a header line and at least one row.');
- const seen=new Map,names=out[0].map((h,i)=>{let k=h.trim()||'column '+(i+1);const t=seen.get(k)||0;seen.set(k,t+1);return t?k+' '+(t+1):k});
+ const used=new Set(out[0].map(h=>h.trim())),taken=new Set,names=out[0].map((h,i)=>{const base=h.trim()||'column '+(i+1);let k=base,t=1;while(taken.has(k)||(k!==base&&used.has(k)))k=base+' '+(++t);taken.add(k);return k});
  const cols={};let uneven=0;for(const k of names)cols[k]=new Array(out.length-1);
  for(let r=1;r<out.length;r++){const l=out[r];if(l.length!==names.length)uneven++;for(let i=0;i<names.length;i++)cols[names[i]][r-1]=l[i]===undefined?'':l[i]}
  return{names,cols,rows:out.length-1,uneven}};
