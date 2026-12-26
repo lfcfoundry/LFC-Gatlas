@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.25.1913: smoother zoom and more layers. The Styles zoom is slower (for example 25 to 20 FPS in Firefox), and the Hexagon move from city to suburbs is 7% slower in WebKitGTK.
 - 2026.12.25.1707: quicker Hexagon size changes. On phones the new gray look shows only the miles bar.
 - 2026.12.25.1629: you can set the Hexagon sizes. Worst Hexagon zoom pause is a bit longer (up to about 0.3 s), and the phone panel covers more until you tap Hide.
 - 2026.12.25.1353: five new looks ("Atlas" is now "Atlas border") and an Animate button that saves GIFs and videos. Street map zooms Hexagons more slowly than Atlas border; Hexagons no longer show hills in gaps, Canada or Mexico.
