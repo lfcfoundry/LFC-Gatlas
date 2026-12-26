@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.26.0914: parts of the map that fail to load are tried again, the map opens without waiting for the census block list (new block files now need a new map), your choices come back after a graphics restart, and the Faded look is removed.
 - 2026.12.26.0840: three "Your data" fixes: imported text can no longer run code, repeated column names keep their data, and one-value colors work.
 - 2026.12.26.0816: the Blended layer is removed.
 - 2026.12.26.0130: the looks' file names now match the names on screen.
