@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.25.2205: census blocks stay on screen in quick drags. Some longest pauses grew, for example Styles zoom 0.24 to 0.37 s in Chromium and Places across states 0.07 to 0.13 s in Firefox.
 - 2026.12.25.2017: smoother zooms. Safari-type browsers move about 6% slower from city to suburbs, and the longest Places zoom pause grew a little (up to about 0.23 s).
 - 2026.12.25.1929: a small "Finest: Census blocks" note under the zoom buttons names the finest level the page holds.
 - 2026.12.25.1913: calmer zooms and steadier names, a fade between levels, five layers you can blend, and new looks Oslo, Spotlight, Ridgelines and Atlas border 1.1.0. The Styles zoom is 11 to 22% slower. The hexbin move from city to suburbs is 7% slower in WebKitGTK.
