@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.31.1230: your own table with many years shows on the map much faster.
 - 2026.12.31.1100: the Test also zooms four more looks and says what caused each slow picture.
 - 2026.12.31.0433: opens sooner with smaller state and county files. State borders at whole-country view are very slightly paler.
 - 2026.12.31.0338: if the map cannot load, it says so and keeps trying; "Your data" reads more semicolon files and explains a bad list in plain words.

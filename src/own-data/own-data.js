@@ -5,8 +5,8 @@ const J=()=>root.GeoJoin||require('../lfcp-geo-2026.12.23/join/geo-join.js');
 const MAX=5e6;
 // CSV / TSV / semicolon / pipe, or a JSON array of objects. Every cell stays text, so codes keep leading zeros.
 const read=text=>{text=String(text).replace(/^\uFEFF/,'');if(!text.trim())throw Error('The file is empty.');
- if(/^\s*\[/.test(text)){const a=JSON.parse(text);if(!Array.isArray(a)||!a.length||typeof a[0]!=='object')throw Error('This is not a list of rows.');const names=[...new Set(a.flatMap(Object.keys))];const cols={};for(const k of names)cols[k]=a.map(r=>r[k]===undefined||r[k]===null?'':String(r[k]));return{names,cols,rows:a.length,uneven:0}}
- const head=text.slice(0,text.search(/\r?\n/)+1||text.length);let sep=',',most=0;for(const s of ['\t',',',';','|']){const n=head.split(s).length-1;if(n>most){most=n;sep=s}}
+ if(/^\s*\[/.test(text)){let a;try{a=JSON.parse(text)}catch{throw Error('This list could not be read. Look for an empty entry, or a missing comma or bracket.')}if(!Array.isArray(a)||!a.length)throw Error('This is not a list of rows.');const gap=a.findIndex(r=>!r||typeof r!=='object');if(gap>=0)throw Error('Entry '+(gap+1)+' in this list is empty or is not a row. Remove it and try again.');const names=[...new Set(a.flatMap(Object.keys))];const cols={};for(const k of names)cols[k]=a.map(r=>r[k]===undefined||r[k]===null?'':String(r[k]));return{names,cols,rows:a.length,uneven:0}}
+ let sep=',';{const seen={'\t':0,',':0,';':0,'|':0};let q=false,start=true;for(let i=0;i<text.length;i++){const h=text[i];if(q){if(h==='"'){if(text[i+1]==='"')i++;else q=false}continue}if(h==='\n'||h==='\r')break;if(h==='"'&&start)q=true;start=Object.hasOwn(seen,h);if(start)seen[h]++}let most=0;for(const s in seen)if(seen[s]>most){most=seen[s];sep=s}}
  const out=[];let row=[],c='',q=false;const n=text.length;
  for(let i=0;i<n;i++){const ch=text[i];
   if(q){if(ch==='"'){if(text[i+1]==='"'){c+='"';i++}else q=false}else c+=ch;continue}
@@ -16,7 +16,7 @@ const read=text=>{text=String(text).replace(/^\uFEFF/,'');if(!text.trim())throw 
  if(out.length<2)throw Error('The file needs a header line and at least one row.');
  const used=new Set(out[0].map(h=>h.trim())),taken=new Set,names=out[0].map((h,i)=>{const base=h.trim()||'column '+(i+1);let k=base,t=1;while(taken.has(k)||(k!==base&&used.has(k)))k=base+' '+(++t);taken.add(k);return k});
  const cols={};let uneven=0;for(const k of names)cols[k]=new Array(out.length-1);
- for(let r=1;r<out.length;r++){const l=out[r];if(l.length!==names.length)uneven++;for(let i=0;i<names.length;i++)cols[names[i]][r-1]=l[i]===undefined?'':l[i]}
+ for(let r=1;r<out.length;r++){const l=out[r];if(l.length!==names.length&&!(sep==='\t'&&r===out.length-1&&l.length<names.length))uneven++;for(let i=0;i<names.length;i++)cols[names[i]][r-1]=l[i]===undefined?'':l[i]}
  return{names,cols,rows:out.length-1,uneven}};
 // One number, or null for blank, or undefined for "not a number". Never guesses at 1.234,5 style.
 const number=s=>{let t=String(s).trim();if(t===''||/^(na|n\/a|null|-|\*+|\(x\)|\(d\))$/i.test(t))return null;let neg=false;if(/^\(.*\)$/.test(t)){neg=true;t=t.slice(1,-1)}t=t.replace(/^([+-]?)\$/,'$1').replace(/%$/,'');if(/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t))t=t.replace(/,/g,'');if(!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(t))return undefined;const v=Number(t);return Number.isFinite(v)?(neg?-v:v):undefined};
@@ -37,8 +37,11 @@ const propose=(indexes,table)=>J().guess(indexes,table.cols).filter(g=>!g.spec.l
 const used=spec=>new Set([].concat(spec.code||[],spec.name||[],spec.parent||[]));
 const valueColumns=(table,spec)=>{const u=used(spec);return table.names.filter(n=>!u.has(n)).map(n=>look(table,n))};
 // One value per place. combine: how to treat several rows for one place: undefined (must agree), 'sum' (counts only), 'mean', 'last'.
-const values=(ix,m,table,name,{kind,combine}={})=>{const col=look(table,name);kind=kind||col.kind;const raw=table.cols[name];
- let notNumbers=0;const v=kind==='category'||kind==='text'?raw:raw.map((s,i)=>{const x=number(s);if(x===undefined){if(m.rows[i]>=0)notNumbers++;return null}return x});
+// A column is read once, however many years share it (seen keeps it between years).
+const readColumn=(table,name,kind,blankAs)=>{kind=kind||look(table,name).kind;const raw=blankAs&&kind==='category'?table.cols[name].map(s=>s.trim()===''?blankAs:s):table.cols[name];
+ const bad=[];const v=kind==='category'||kind==='text'?raw:raw.map((s,i)=>{const x=number(s);if(x===undefined){bad.push(i);return null}return x});return{kind,v,bad}};
+const values=(ix,m,table,name,{kind,combine,blankAs,seen}={})=>{let c=seen&&seen.get(name);if(!c){c=readColumn(table,name,kind,blankAs);seen&&seen.set(name,c)}
+ kind=c.kind;const v=c.v;let notNumbers=0;for(const i of c.bad)if(m.rows[i]>=0)notNumbers++;
  const n=new Int32Array(ix.n);for(const r of m.rows)if(r>=0)n[r]++;let many=0;for(const k of n)if(k>1)many++;
  if(many&&!combine){const first=new Array(ix.n);for(let i=0;i<v.length;i++){const r=m.rows[i];if(r<0||v[i]===null||v[i]==='')continue;if(first[r]===undefined)first[r]=v[i];else if(first[r]!==v[i])return{need:'combine',many,kind,choices:kind==='count'?['sum','last']:['last']}}}
  const out=J().gather(ix,m,v,{kind,take:combine});let filled=0;for(const x of out)if(x!==null)filled++;return{kind,out,filled,many,notNumbers}};
@@ -65,10 +68,11 @@ const choices=(table,spec)=>{const u=used(spec);if(spec.lon){u.add(spec.lon);u.a
  if(spec.lon)out.push({name:'rows',label:'how many rows fall in each place',kind:'count',count:true,yearColumn:yc,years:yc?[...new Set(table.cols[yc].filter(isYear).map(Number))].sort((a,b)=>a-b):null});
  return out};
 // One list of values per year (or a single list). A place never mixes years.
-const series=(ix,m,table,choice,{kind,combine}={})=>{kind=kind||choice.kind;const times=choice.years&&choice.years.length?choice.years:[null];const outs=[];let notNumbers=0,need=null,noYear=0;
+const series=(ix,m,table,choice,{kind,combine,blankAs}={})=>{kind=kind||choice.kind;const times=choice.years&&choice.years.length?choice.years:[null];const outs=[];let notNumbers=0,need=null,noYear=0;
  if(choice.yearColumn)table.cols[choice.yearColumn].forEach((y,i)=>{if(m.rows[i]>=0&&!isYear(y))noYear++});
- for(const t of times){const mt=choice.yearColumn&&t!==null?{...m,rows:m.rows.map((r,i)=>Number(table.cols[choice.yearColumn][i])===t?r:-1)}:m;
+ const yearOf=choice.yearColumn&&table.cols[choice.yearColumn].map(Number),seen=new Map;
+ for(const t of times){const mt=choice.yearColumn&&t!==null?{...m,rows:m.rows.map((r,i)=>yearOf[i]===t?r:-1)}:m;
   if(choice.count){outs.push(J().gather(ix,mt,mt.rows,{kind:'count',take:'count'}));continue}
-  const name=choice.wide?choice.wide[t]:choice.name;const v=values(ix,mt,table,name,{kind,combine});if(v.need){if(!need||v.choices.length<need.choices.length)need=v;continue}outs.push(v.out);notNumbers+=v.notNumbers}
+  const name=choice.wide?choice.wide[t]:choice.name;const v=values(ix,mt,table,name,{kind,combine,blankAs,seen});if(v.need){if(!need||v.choices.length<need.choices.length)need=v;continue}outs.push(v.out);notNumbers+=v.notNumbers}
  if(need)return need;return{kind,times,outs,notNumbers,noYear}};
 const api={read,number,look,places,propose,valueColumns,values,breaks,classOf,report,settle,pointColumns,matchPoints,isYear,yearColumn,choices,series};root.OwnData=api;if(typeof module!=='undefined')module.exports=api})(typeof window!=='undefined'?window:globalThis);
