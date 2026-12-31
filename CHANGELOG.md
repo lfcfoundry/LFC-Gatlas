@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.31.0338: if the map cannot load, it says so and keeps trying; "Your data" reads more semicolon files and explains a bad list in plain words.
 - 2026.12.31.0320: zooming with a style on has shorter pauses, and stripes stay steady.
 - 2026.12.31.0315: the scale bar reads right on Alaska, Hawaii and the islands, and hexbin sizes follow the miles or kilometers switch.
 - 2026.12.31.0252: pick which states show streets; the side panel scrolls on laptops; the territory panel sits beside it and saves a spreadsheet; shape names no longer print over place names. The island switch is now "US islands".
