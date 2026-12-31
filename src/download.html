@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download LFC-Gatlas</title>
+<style>
+:root { color-scheme: light dark; --line: #d5dbe3; --soft: #5b6675; --go: #1b5fc1; --on: #fff }
+@media (prefers-color-scheme: dark) { :root { --line: #313a47; --soft: #9aa6b6; --go: #7fb0ff; --on: #08131f } }
+body { font: 17px/1.55 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1.5rem 1.1rem 3rem }
+h1 { font-size: 1.9rem; margin: 0 0 .3rem } h2 { font-size: 1.15rem; margin: 2rem 0 .5rem }
+p { margin: .5rem 0 } small, .soft { color: var(--soft) }
+a { color: var(--go) }
+.get { display: inline-block; background: var(--go); color: var(--on); text-decoration: none; font-weight: 600; border-radius: .5rem; padding: .65rem 1.1rem; margin: .6rem 0 .2rem }
+ol { padding-left: 1.3rem }
+ul.add { list-style: none; padding: 0; margin: 0 } ul.add li { border-top: 1px solid var(--line); padding: .7rem 0 }
+code { font-size: .92em }
+</style>
+</head>
+<body>
+<h1>LFC-Gatlas</h1>
+<p>Maps of the United States that open from a folder on your computer. No server, no install and no internet needed.</p>
+<p>The download has the map with states, counties, cities, hexbins, interstates, place names and five looks: Plain, Street 2020, Landscape, Night and Wall Street Gray.</p>
+<a class="get" href="https://github.com/lfcfoundry/LFC-Gatlas/releases/download/standalone-2026.12.31.0219/LFC-Gatlas-core-2026.12.31.0219.zip">Download the map (17.3 MB)</a>
+<p><small>Version 2026.12.31.0219. 18.1 MB once unzipped.</small></p>
+
+<h2>How to open it</h2>
+<ol>
+<li>Unzip the download. You get a folder called <code>core0219</code>.</li>
+<li>Open <code>united-states-map.html</code> in that folder with your browser.</li>
+</ol>
+
+<h2>Add-ons</h2>
+<p>Unzip an add-on into the same folder as <code>united-states-map.html</code>, say yes to merge, and reopen the page.</p>
+<ul class="add">
+<li><a href="https://github.com/lfcfoundry/LFC-Gatlas/releases/download/standalone-2026.12.31.0219/LFC-Gatlas-addon-us-highways-2026.12.31.0219.zip">U.S. highways</a> (2.0 MB)<br><span class="soft">Adds a switch for U.S. numbered highways.</span></li>
+<li><a href="https://github.com/lfcfoundry/LFC-Gatlas/releases/download/standalone-2026.12.31.0219/LFC-Gatlas-addon-state-highways-2026.12.31.0219.zip">State highways</a> (6.0 MB)<br><span class="soft">Adds a switch for state highways.</span></li>
+<li><a href="https://github.com/lfcfoundry/LFC-Gatlas/releases/download/standalone-2026.12.31.0219/LFC-Gatlas-addon-zip-areas-2026.12.31.0219.zip">ZIP areas</a> (9.5 MB)<br><span class="soft">ZIP area data files only. The map does not show them yet.</span></li>
+</ul>
+
+<h2>What the download leaves out</h2>
+<p>City streets, the territory builder, your own shapes, and the finer levels below counties are on the <a href="united-states-map.html">online map</a>, not in the download.</p>
+
+<h2>Tested in</h2>
+<p>The download was opened from a folder in Firefox 158, Chromium 156 and WebKitGTK 2.54.5 (a Safari-type engine). Other browsers have not been checked with this version.</p>
+
+<p><small>MIT License. <a href="https://github.com/lfcfoundry/LFC-Gatlas/blob/main/THIRD-PARTY.md">Outside code and data</a>. <a href="https://github.com/lfcfoundry/LFC-Gatlas">Source</a>.</small></p>
+</body>
+</html>

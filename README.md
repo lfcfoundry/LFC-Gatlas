@@ -7,6 +7,8 @@ Zoomed in close, the map shows census blocks, loaded online as needed.
 
 Live page: https://lfcfoundry.github.io/LFC-Gatlas/united-states-map.html (also at https://lfcfoundry.github.io/JS-modules/testers/united-states-map.html)
 
+Download to open from a folder: https://lfcfoundry.github.io/LFC-Gatlas/download.html
+
 ## Why it exists
 
 Web maps usually need a tile server, a large library, or both. These maps are plain files on any web host, and the page fetches only what is on screen.
