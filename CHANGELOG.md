@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.31.0252: pick which states show streets; the side panel scrolls on laptops; the territory panel sits beside it and saves a spreadsheet; shape names no longer print over place names. The island switch is now "US islands".
 - Downloads page: the map as a folder you can open without a server, with add-ons for U.S. highways and state highways.
 - 2026.12.31.0219: new under More layers: city streets, a territory builder, and your own shapes.
 - 2026.12.27.1444: new Gravity look with arrows toward the city that pulls each county most, shares on touch, one slider in miles, and a scale bar in miles or kilometers. Bigger cities keep their names first.
