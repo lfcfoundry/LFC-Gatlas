@@ -3,7 +3,7 @@ name: Publish the map page
 on:
   push:
     branches: [main]
-    paths: [PUBLIC_VERSION, src/download.html, src/downloads/**, .github/workflows/publish.yml]
+    paths: [PUBLIC_VERSION, src/download.html, src/downloads/**, src/ottoman-clips.html, src/clips/**, .github/workflows/publish.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,7 @@ jobs:
       - run: sh tools/build.sh "$(cat PUBLIC_VERSION)"
       - run: cd build/web/pub && rm t-united-states-map.html && cp united-states-map.html index.html
       - run: cp src/download.html build/web/pub/download.html && cp -r src/downloads build/web/pub/downloads
+      - run: cp src/ottoman-clips.html build/web/pub/ && cp -r src/clips build/web/pub/clips
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web/pub
