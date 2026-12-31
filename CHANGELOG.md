@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.31.0433: opens sooner with smaller state and county files. State borders at whole-country view are very slightly paler.
 - 2026.12.31.0338: if the map cannot load, it says so and keeps trying; "Your data" reads more semicolon files and explains a bad list in plain words.
 - 2026.12.31.0320: zooming with a style on has shorter pauses, and stripes stay steady.
 - 2026.12.31.0315: the scale bar reads right on Alaska, Hawaii and the islands, and hexbin sizes follow the miles or kilometers switch.
