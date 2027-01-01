@@ -1,5 +1,6 @@
 # Changelog
 
+- 2027.01.01.1632: the Test now shows hitches and lag separately.
 - 2027.01.01.1623: City lights shine about 40% brighter.
 - 2027.01.01.0014: a big table of your own and drawn territories no longer freeze the page, and counties now carry over to ZIP areas.
 - 2026.12.31.2353: City lights stay sharp when you zoom in, and the Test keeps your screen on.
