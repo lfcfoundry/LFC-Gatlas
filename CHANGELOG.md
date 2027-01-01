@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026.12.31.2353: City lights stay sharp when you zoom in, and the Test keeps your screen on.
 - 2026.12.31.2150: Gravity zooms without freezing to work out its colors, and the Test carries on if a file cannot load.
 - 2026.12.31.1230: your own table with many years shows on the map much faster.
 - 2026.12.31.1100: the Test also zooms four more looks and says what caused each slow picture.
