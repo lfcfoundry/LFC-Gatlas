@@ -3,7 +3,7 @@ name: Publish the map page
 on:
   push:
     branches: [main]
-    paths: [PUBLIC_VERSION, src/download.html, src/downloads/**, src/ottoman-clips.html, src/ussr-film.html, src/clips/**, .github/workflows/publish.yml]
+    paths: [PUBLIC_VERSION, src/download.html, src/downloads/**, src/ottoman-clips.html, src/ussr-film.html, src/clips/**, src/film-parts/**, .github/workflows/publish.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,8 @@ jobs:
       - run: cd build/web/pub && rm t-united-states-map.html && cp united-states-map.html index.html
       - run: cp src/download.html build/web/pub/download.html && cp -r src/downloads build/web/pub/downloads
       - run: cp src/ottoman-clips.html src/ussr-film.html build/web/pub/ && cp -r src/clips build/web/pub/clips
+      # the full-size Ottoman film is over the 100 MB file limit of git, so it is stored in pieces and joined here, byte for byte
+      - run: cd build/web/pub/clips && F=$(cut -c67- ../../../../src/film-parts/ottoman-full.sha256) && cat ../../../../src/film-parts/ottoman-full.part-* > "$F" && sha256sum -c ../../../../src/film-parts/ottoman-full.sha256
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web/pub
