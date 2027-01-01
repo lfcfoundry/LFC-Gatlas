@@ -1,5 +1,6 @@
 # Changelog
 
+- 2027.01.01.0014: a big table of your own and drawn territories no longer freeze the page, and counties now carry over to ZIP areas.
 - 2026.12.31.2353: City lights stay sharp when you zoom in, and the Test keeps your screen on.
 - 2026.12.31.2150: Gravity zooms without freezing to work out its colors, and the Test carries on if a file cannot load.
 - 2026.12.31.1230: your own table with many years shows on the map much faster.

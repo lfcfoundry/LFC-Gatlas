@@ -6,7 +6,7 @@ const bytes=async n=>{const r=await fetch(BASE+n);if(!r.ok)throw Error('could no
 const openMap=async n=>{const u=await bytes(n);return Geo.open({size:u.length,get:async(a,b)=>u.subarray(a,b)},{head:u.length})};
 const wasm=async n=>WebAssembly.compile(await bytes(n));
 const num=v=>v.toLocaleString('en-US',{maximumFractionDigits:2});
-const start=async()=>{for(const n of['geo-join.js','own-data.js','own-data-panel.js','handoff.js','geo-make.js'])await load(n);
+const start=async()=>{for(const n of['geo-join.js','own-data.js','own-data-job.js','own-data-panel.js','handoff.js','geo-make.js'])await load(n);
  const old=(await(await fetch(BASE+'us-codes.json')).json()).county;
  const exact=async()=>{const F=await openMap('us-counties-full.lfcg');return{view:await F.view(undefined,undefined,{keep:true,outlines:true}),ids:await F.column('GEOID')}};
  const layers=[{layer:'county',year:2024,G:await openMap('us-counties.lfcg'),old,exact},{layer:'state',year:2024,G:await openMap('us-states.lfcg')}];
@@ -17,7 +17,7 @@ const start=async()=>{for(const n of['geo-join.js','own-data.js','own-data-panel
  const back=document.createElement('button');back.textContent="Back to the map's figures";back.onclick=()=>H.back();
  const bar=document.createElement('p');bar.append(back,close);const host=document.createElement('div');box.append(bar,host);document.head.append(css);document.body.append(box);
  let geo=null,zstd=null;
- const panel=OwnDataPanel(host,{layers,
+ const panel=OwnDataPanel(host,{job:await OwnDataJob.start(new URL(BASE,document.baseURI).href),layers,
   paint:(layer,out,breaks,colors,name)=>{const l=layers.find(x=>x.layer===layer),n=layer==='state'?2:5;const by=new Map();out.forEach((v,r)=>{if(v!==null&&v!==undefined)by.set(l.ids[r],v)});
    const labels=panel.labels;const say=v=>labels?labels[v]:num(v);
    H.show({own:true,title:name,name,breaks,palette:colors.length>1?colors:[colors[0],colors[0]],short:say,say,
