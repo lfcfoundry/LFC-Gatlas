@@ -1,5 +1,6 @@
 # Changelog
 
+- 2027.01.01.1833: the Test now counts every hitch and is stricter about what it calls smooth.
 - 2027.01.01.1632: the Test now shows hitches and lag separately.
 - 2027.01.01.1623: City lights shine about 40% brighter.
 - 2027.01.01.0014: a big table of your own and drawn territories no longer freeze the page, and counties now carry over to ZIP areas.
