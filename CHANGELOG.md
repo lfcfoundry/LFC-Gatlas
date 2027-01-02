@@ -1,5 +1,6 @@
 # Changelog
 
+- 2027.01.02.0050: big tables in "Your data" load much faster.
 - 2027.01.01.2359: a list with ZIP codes now lands on the right counties.
 - 2027.01.01.1833: the Test now counts every hitch and is stricter about what it calls smooth.
 - 2027.01.01.1632: the Test now shows hitches and lag separately.

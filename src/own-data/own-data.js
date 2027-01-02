@@ -3,6 +3,7 @@
 (function(root){'use strict';
 const J=()=>root.GeoJoin||require('../lfcp-geo-2026.12.23/join/geo-join.js');
 const MAX=5e6;
+const columnNames=heads=>{const used=new Set(heads.map(h=>h.trim())),taken=new Set,names=heads.map((h,i)=>{const base=h.trim()||'column '+(i+1);let k=base,t=1;while(taken.has(k)||(k!==base&&used.has(k)))k=base+' '+(++t);taken.add(k);return k});return names};
 // CSV / TSV / semicolon / pipe, or a JSON array of objects. Every cell stays text, so codes keep leading zeros.
 const read=text=>{text=String(text).replace(/^\uFEFF/,'');if(!text.trim())throw Error('The file is empty.');
  if(/^\s*\[/.test(text)){let a;try{a=JSON.parse(text)}catch{throw Error('This list could not be read. Look for an empty entry, or a missing comma or bracket.')}if(!Array.isArray(a)||!a.length)throw Error('This is not a list of rows.');const gap=a.findIndex(r=>!r||typeof r!=='object');if(gap>=0)throw Error('Entry '+(gap+1)+' in this list is empty or is not a row. Remove it and try again.');const names=[...new Set(a.flatMap(Object.keys))];const cols={};for(const k of names)cols[k]=a.map(r=>r[k]===undefined||r[k]===null?'':String(r[k]));return{names,cols,rows:a.length,uneven:0}}
@@ -14,13 +15,15 @@ const read=text=>{text=String(text).replace(/^\uFEFF/,'');if(!text.trim())throw 
  if(q)throw Error('A quote is never closed, so the file cannot be read safely.');
  if(c!==''||row.length){row.push(c);out.push(row)}
  if(out.length<2)throw Error('The file needs a header line and at least one row.');
- const used=new Set(out[0].map(h=>h.trim())),taken=new Set,names=out[0].map((h,i)=>{const base=h.trim()||'column '+(i+1);let k=base,t=1;while(taken.has(k)||(k!==base&&used.has(k)))k=base+' '+(++t);taken.add(k);return k});
+ const names=columnNames(out[0]);
  const cols={};let uneven=0;for(const k of names)cols[k]=new Array(out.length-1);
  for(let r=1;r<out.length;r++){const l=out[r];if(l.length!==names.length&&!(sep==='\t'&&r===out.length-1&&l.length<names.length))uneven++;for(let i=0;i<names.length;i++)cols[names[i]][r-1]=l[i]===undefined?'':l[i]}
  return{names,cols,rows:out.length-1,uneven}};
 // One number, or null for blank, or undefined for "not a number". Never guesses at 1.234,5 style.
-const number=s=>{let t=String(s).trim();if(t===''||/^(na|n\/a|null|-|\*+|\(x\)|\(d\))$/i.test(t))return null;let neg=false;if(/^\(.*\)$/.test(t)){neg=true;t=t.slice(1,-1)}t=t.replace(/^([+-]?)\$/,'$1').replace(/%$/,'');if(/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t))t=t.replace(/,/g,'');if(!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(t))return undefined;const v=Number(t);return Number.isFinite(v)?(neg?-v:v):undefined};
-const look=(table,name)=>{const c=table.cols[name];let num=0,blank=0,bad=0,zero=0,dec=0,pct=0;for(const s of c){const v=number(s);if(v===null)blank++;else if(v===undefined)bad++;else{num++;if(/^0\d/.test(s.trim()))zero++;if(!Number.isInteger(v)||v<0)dec++;if(/%\s*$/.test(s))pct++}}
+// plain(s): 1 = a number written plainly (12, -3.50), 2 = starts with a letter that no number or blank starts with, 0 = look closer
+const plain=s=>{if(typeof s!=='string')return 0;const n=s.length;if(!n||n>20)return 0;let c=s.charCodeAt(0),i=0;if(c>64&&c<91&&c!==78||c>96&&c<123&&c!==110)return 2;if(c===43||c===45)i=1;let d=0,p=0;for(;i<n;i++){c=s.charCodeAt(i);if(c>47&&c<58)d++;else if(c===46&&!p)p=1;else return 0}return d?1:0};
+const number=s=>{const q=plain(s);if(q)return q===1?Number(s):undefined;let t=String(s).trim();if(t===''||/^(na|n\/a|null|-|\*+|\(x\)|\(d\))$/i.test(t))return null;let neg=false;if(/^\(.*\)$/.test(t)){neg=true;t=t.slice(1,-1)}t=t.replace(/^([+-]?)\$/,'$1').replace(/%$/,'');if(/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t))t=t.replace(/,/g,'');if(!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(t))return undefined;const v=Number(t);return Number.isFinite(v)?(neg?-v:v):undefined};
+const look=(table,name)=>{const c=table.cols[name];let num=0,blank=0,bad=0,zero=0,dec=0,pct=0;for(const s of c){const q=plain(s);if(q===2){bad++;continue}if(q){const v=Number(s);num++;if(s.charCodeAt(0)===48&&s.length>1&&s.charCodeAt(1)!==46)zero++;if(!Number.isInteger(v)||v<0)dec++;continue}const v=number(s);if(v===null)blank++;else if(v===undefined)bad++;else{num++;if(/^0\d/.test(s.trim()))zero++;if(!Number.isInteger(v)||v<0)dec++;if(/%\s*$/.test(s))pct++}}
  const numeric=num>0&&bad<=num*.02&&!zero;
  let kind=!numeric?'category':/median|middle/i.test(name)?'median':pct||dec||/rate|percent|pct|share|per |per_|avg|average|mean|ratio|density|index|score|age/i.test(name)?'rate':'count';
  return{name,numeric,kind,blank,notNumbers:numeric?bad:0}};
@@ -62,14 +65,15 @@ const pointColumns=table=>{const pick=(re,lim)=>table.names.find(n=>{if(!re.test
 const matchPoints=(ix,view,ids,table,spec)=>{const place=Int32Array.from(view.place,r=>{const q=ix.code.get(String(ids[r]));if(q===undefined)throw Error('The exact outlines and the map do not list the same places.');return q});
  const at=c=>table.cols[c].map(s=>{const v=number(s);return typeof v==='number'?v:null});return J().points(ix,{...view,place},at(spec.lon),at(spec.lat))};
 // Several years: either one year column (one row per place and year) or one column per year (pop2020, pop2021).
-const isYear=s=>/^(1[89]|20|21)\d\d$/.test(String(s).trim());
+const isYear=s=>typeof s==='string'&&s.length===4?yearIn(s):/^(1[89]|20|21)\d\d$/.test(String(s).trim());
+const yearIn=s=>{const a=s.charCodeAt(0),b=s.charCodeAt(1),c=s.charCodeAt(2),d=s.charCodeAt(3);return(a===49&&(b===56||b===57)||a===50&&(b===48||b===49))&&c>47&&c<58&&d>47&&d<58};
 const yearColumn=table=>table.names.find(n=>/^((fiscal|data|calendar)[ _]?)?(year|yr)$/i.test(n.trim())&&table.cols[n].some(isYear)&&table.cols[n].every(v=>v.trim()===''||isYear(v)))||null;
-const choices=(table,spec)=>{const u=used(spec);if(spec.lon){u.add(spec.lon);u.add(spec.lat)}const yc=yearColumn(table);const free=table.names.filter(n=>!u.has(n)&&n!==yc);
+const choices=(table,spec)=>{const u=used(spec);if(spec.lon){u.add(spec.lon);u.add(spec.lat)}const yc=yearColumn(table);let listed=null;const yearsOf=()=>{if(!yc)return null;listed||=[...new Set(table.cols[yc].filter(isYear))].map(Number);return[...new Set(listed)].sort((a,b)=>a-b)};const free=table.names.filter(n=>!u.has(n)&&n!==yc);
  const groups=new Map;for(const n of free){const m=n.match(/(?<!\d)(1[89]|20|21)\d\d(?!\d)/g);if(!m||m.length!==1)continue;const stem=n.replace(m[0],'#');if(!groups.has(stem))groups.set(stem,{});groups.get(stem)[m[0]]=n}
  const out=[],inWide=new Set;for(const[stem,by]of groups){const years=Object.keys(by).map(Number).sort((a,b)=>a-b);if(years.length<2)continue;const l=years.map(y=>look(table,by[y]));if(!l.every(c=>c.numeric))continue;years.forEach(y=>inWide.add(by[y]));
   const name=stem.replace('#','').replace(/^[ _\-]+|[ _\-]+$/g,'')||'value';out.push({name,label:`${name}, ${years[0]} to ${years[years.length-1]}`,kind:look({cols:{[name]:years.flatMap(y=>table.cols[by[y]])}},name).kind,wide:by,years})}
- for(const n of free)if(!inWide.has(n)){const c=look(table,n);const years=yc?[...new Set(table.cols[yc].filter(isYear).map(Number))].sort((a,b)=>a-b):null;out.push({name:n,label:n,kind:c.kind,yearColumn:yc,years})}
- if(spec.lon||spec.zip)out.push({name:'rows',label:'how many rows fall in each place',kind:'count',count:true,yearColumn:yc,years:yc?[...new Set(table.cols[yc].filter(isYear).map(Number))].sort((a,b)=>a-b):null});
+ for(const n of free)if(!inWide.has(n)){const c=look(table,n);const years=yearsOf();out.push({name:n,label:n,kind:c.kind,yearColumn:yc,years})}
+ if(spec.lon||spec.zip)out.push({name:'rows',label:'how many rows fall in each place',kind:'count',count:true,yearColumn:yc,years:yearsOf()});
  return out};
 // One list of values per year (or a single list). A place never mixes years.
 const series=(ix,m,table,choice,{kind,combine,blankAs}={})=>{kind=kind||choice.kind;const times=choice.years&&choice.years.length?choice.years:[null];const outs=[];let notNumbers=0,need=null,noYear=0;
@@ -79,4 +83,4 @@ const series=(ix,m,table,choice,{kind,combine,blankAs}={})=>{kind=kind||choice.k
   if(choice.count){outs.push(J().gather(ix,mt,mt.rows,{kind:'count',take:'count'}));continue}
   const name=choice.wide?choice.wide[t]:choice.name;const v=values(ix,mt,table,name,{kind,combine,blankAs,seen});if(v.need){if(!need||v.choices.length<need.choices.length)need=v;continue}outs.push(v.out);notNumbers+=v.notNumbers}
  if(need)return need;return{kind,times,outs,notNumbers,noYear}};
-const api={read,number,look,places,propose,valueColumns,values,breaks,classOf,report,settle,pointColumns,matchPoints,isYear,yearColumn,choices,series};root.OwnData=api;if(typeof module!=='undefined')module.exports=api})(typeof window!=='undefined'?window:globalThis);
+const api={MAX,columnNames,read,number,look,places,propose,valueColumns,values,breaks,classOf,report,settle,pointColumns,matchPoints,isYear,yearColumn,choices,series};root.OwnData=api;if(typeof module!=='undefined')module.exports=api})(typeof window!=='undefined'?window:globalThis);

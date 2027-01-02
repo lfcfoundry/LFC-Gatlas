@@ -9,7 +9,7 @@ const make=(O,tell,rest=()=>{})=>{let indexes=[],table=null,props=[];const ixOf=
  const yesOnly=c=>{if(!c.name||!table.cols[c.name])return false;const s=new Set;for(const v of table.cols[c.name]){s.add(v.trim().toLowerCase());if(s.size>2)return false}return s.size===2&&s.has('')&&(s.has('y')||s.has('yes')||s.has('x'))};
  const does={
   places:async ls=>{indexes=await Promise.all(ls.map(l=>O.places({column:async k=>{if(!l.cols[k])throw Error('no column '+k);return l.cols[k]}},l.layer,l.year,l.old,l.zips)))},
-  load:async(source,mark)=>{table=null;props=[];await rest();if(typeof Blob!=='undefined'&&source instanceof Blob)source=await source.text();const t=typeof source==='string'?O.read(source):source;source=null;
+  load:async(source,mark)=>{table=null;props=[];await rest();if(typeof Blob!=='undefined'&&source instanceof Blob)source=root.TableRead?await root.TableRead(source,O):await source.text();const t=typeof source==='string'?O.read(source):source;source=null;
    tell('Matching '+t.rows.toLocaleString('en-US')+' rows to places\u2026',mark);await rest();table=t;props=O.propose(indexes,t);return O.pointColumns(t)},
   points:(layer,pts,view,ids)=>{const m=O.matchPoints(indexes.find(i=>i.layer===layer),view,ids,table,pts);props.push({layer,spec:pts,match:m,share:m.summary.matched/table.rows})},
   ways:()=>{props.sort((a,b)=>(a.doubt?1:0)-(b.doubt?1:0)||(a.layer==='state'&&b.spec.zip&&b.share>=.9?1:b.layer==='state'&&a.spec.zip&&a.share>=.9?-1:0)||b.share-a.share);return{rows:table.rows,ways:props.map(p=>({layer:p.layer,spec:p.spec,doubt:p.doubt,matched:p.match.summary.matched,mapYear:ixOf(p).year}))}},
@@ -20,7 +20,7 @@ const make=(O,tell,rest=()=>{})=>{let indexes=[],table=null,props=[];const ixOf=
  let last=Promise.resolve();return(name,...a)=>{const p=last.then(()=>does[name](...a));last=p.catch(()=>{});return p}};
 const start=async base=>{const local=()=>{const job={helper:false,tell:()=>{}};const f=make(root.OwnData,(t,mark)=>job.tell(t,mark),()=>new Promise(r=>setTimeout(r)));job.call=f;return job};
  let kept=null,url;
- try{const parts=await Promise.all(['geo-join.js','own-data.js','own-data-job.js'].map(async n=>{const r=await fetch(base+n);if(!r.ok)throw Error(n);return r.text()}));
+ try{const parts=await Promise.all(['geo-join.js','own-data.js','text-columns.js','table-read.js','own-data-job.js'].map(async n=>{const r=await fetch(base+n);if(!r.ok){if(n==='text-columns.js'||n==='table-read.js')return'';throw Error(n)}return r.text()}));
   url=URL.createObjectURL(new Blob([parts.join('\n;\n')+'\n;{const f=OwnDataJob.make(OwnData,(tell,mark)=>postMessage({tell,mark}));postMessage({ready:1});onmessage=async e=>{const{id,name,a}=e.data;try{postMessage({id,v:await f(name,...a)})}catch(x){postMessage({id,bad:x&&x.message||String(x)})}}}'],{type:'text/javascript'}))}catch{return local()}
  const job={helper:true,tell:()=>{}};let w=null;const open=new Map;let n=0;
  const wake=()=>new Promise((ok,no)=>{const h=new Worker(url),slow=setTimeout(()=>h.onerror(),8000);h.onmessage=e=>{const d=e.data;if(d.ready){clearTimeout(slow);return ok(h)}if(d.tell!==undefined)return job.tell(d.tell,d.mark);const q=open.get(d.id);open.delete(d.id);if(q)d.bad!==undefined?q.no(Error(d.bad)):q.ok(d.v)};
