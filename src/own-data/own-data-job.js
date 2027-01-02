@@ -8,11 +8,11 @@ const make=(O,tell,rest=()=>{})=>{let indexes=[],table=null,props=[];const ixOf=
  // a column that only ever says yes, or nothing
  const yesOnly=c=>{if(!c.name||!table.cols[c.name])return false;const s=new Set;for(const v of table.cols[c.name]){s.add(v.trim().toLowerCase());if(s.size>2)return false}return s.size===2&&s.has('')&&(s.has('y')||s.has('yes')||s.has('x'))};
  const does={
-  places:async ls=>{indexes=await Promise.all(ls.map(l=>O.places({column:async k=>{if(!l.cols[k])throw Error('no column '+k);return l.cols[k]}},l.layer,l.year,l.old)))},
+  places:async ls=>{indexes=await Promise.all(ls.map(l=>O.places({column:async k=>{if(!l.cols[k])throw Error('no column '+k);return l.cols[k]}},l.layer,l.year,l.old,l.zips)))},
   load:async(source,mark)=>{table=null;props=[];await rest();if(typeof Blob!=='undefined'&&source instanceof Blob)source=await source.text();const t=typeof source==='string'?O.read(source):source;source=null;
    tell('Matching '+t.rows.toLocaleString('en-US')+' rows to places\u2026',mark);await rest();table=t;props=O.propose(indexes,t);return O.pointColumns(t)},
   points:(layer,pts,view,ids)=>{const m=O.matchPoints(indexes.find(i=>i.layer===layer),view,ids,table,pts);props.push({layer,spec:pts,match:m,share:m.summary.matched/table.rows})},
-  ways:()=>{props.sort((a,b)=>(a.doubt?1:0)-(b.doubt?1:0)||b.share-a.share);return{rows:table.rows,ways:props.map(p=>({layer:p.layer,spec:p.spec,doubt:p.doubt,matched:p.match.summary.matched,mapYear:ixOf(p).year}))}},
+  ways:()=>{props.sort((a,b)=>(a.doubt?1:0)-(b.doubt?1:0)||(a.layer==='state'&&b.spec.zip&&b.share>=.9?1:b.layer==='state'&&a.spec.zip&&a.share>=.9?-1:0)||b.share-a.share);return{rows:table.rows,ways:props.map(p=>({layer:p.layer,spec:p.spec,doubt:p.doubt,matched:p.match.summary.matched,mapYear:ixOf(p).year}))}},
   way:i=>held(i)&&({report:report(i),choices:O.choices(table,held(i).spec).map(c=>({...c,yes:yesOnly(c)}))}),
   settle:(i,row,place)=>O.settle(held(i).match,row,place)?report(i):null,
   series:(i,choice,o)=>O.series(ixOf(held(i)),props[i].match,table,choice,o)};

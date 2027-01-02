@@ -7,9 +7,9 @@ const openMap=async n=>{const u=await bytes(n);return Geo.open({size:u.length,ge
 const wasm=async n=>WebAssembly.compile(await bytes(n));
 const num=v=>v.toLocaleString('en-US',{maximumFractionDigits:2});
 const start=async()=>{for(const n of['geo-join.js','own-data.js','own-data-job.js','own-data-panel.js','handoff.js','geo-make.js'])await load(n);
- const old=(await(await fetch(BASE+'us-codes.json')).json()).county;
+ const json=async n=>{const r=await fetch(BASE+n);if(!r.ok)throw Error('could not load '+n);return r.json()};const[codes,zips]=await Promise.all([json('us-codes.json'),json('us-zip-counties.json')]),old=codes.county;
  const exact=async()=>{const F=await openMap('us-counties-full.lfcg');return{view:await F.view(undefined,undefined,{keep:true,outlines:true}),ids:await F.column('GEOID')}};
- const layers=[{layer:'county',year:2024,G:await openMap('us-counties.lfcg'),old,exact},{layer:'state',year:2024,G:await openMap('us-states.lfcg')}];
+ const layers=[{layer:'county',year:2024,G:await openMap('us-counties.lfcg'),old,zips,exact},{layer:'state',year:2024,G:await openMap('us-states.lfcg')}];
  for(const l of layers)l.ids=await l.G.column('GEOID');
  const box=document.createElement('section');box.id='own';box.setAttribute('aria-label','Your data');
  const css=document.createElement('style');css.textContent='#own{position:fixed;z-index:30;right:8px;top:8px;width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fff;color:#1c2430;border-radius:12px;box-shadow:0 8px 30px #0004;padding:8px 12px}#own[hidden]{display:none}#own>p{display:flex;gap:8px;justify-content:flex-end;margin:0}#own>p button{font:13px system-ui;padding:6px 10px;border-radius:8px;border:1px solid #9aa4b2;background:#fff;color:#1c2430}@media(max-width:700px){#own{top:auto;bottom:8px;max-height:55vh}}';

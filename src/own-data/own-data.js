@@ -25,30 +25,34 @@ const look=(table,name)=>{const c=table.cols[name];let num=0,blank=0,bad=0,zero=
  let kind=!numeric?'category':/median|middle/i.test(name)?'median':pct||dec||/rate|percent|pct|share|per |per_|avg|average|mean|ratio|density|index|score|age/i.test(name)?'rate':'count';
  return{name,numeric,kind,blank,notNumbers:numeric?bad:0}};
 // map: G of an opened map. Returns the index used for matching.
-const places=async(G,layer,year,old)=>{const ix=J().index({layer,year,old,id:await G.column('GEOID'),name:await G.column('NAME'),full:await G.column('FULLNAME').catch(()=>undefined)});
+const places=async(G,layer,year,old,zips)=>{const ix=J().index({layer,year,old,zips,id:await G.column('GEOID'),name:await G.column('NAME'),full:await G.column('FULLNAME').catch(()=>undefined)});
  // state postal abbreviations ("OH") count as the state's name
  if(layer==='state')for(const[a,f]of J().states){const r=ix.code.get(f);if(r!==undefined){if(!ix.exact.has(a))ix.exact.set(a,r);if(!ix.spell.has(a.toLowerCase()))ix.spell.set(a.toLowerCase(),r)}}
  return ix};
 // A column of small numbers can pass for codes (a score of 4 is not Arizona). Trust a code column only if its header says so or it keeps leading zeros.
 const HINT=/fips|geo.?id|code|zip|zcta|postal|tract|county|state|place|district|(^|[ _])(id|st|cty)($|[ _])/i;
-const doubtful=(table,spec)=>spec.code!==undefined&&[].concat(spec.code).some(c=>!HINT.test(c)&&!table.cols[c].some(v=>/^0\d/.test(v.trim())));
+const doubtful=(table,spec)=>spec.zip!==undefined?!J().ZIPNAME.test(spec.zip)&&!table.cols[spec.zip].some(v=>/^0\d/.test(v.trim())||/^(ZCTA|86\w*US)/i.test(v.trim())):spec.code!==undefined&&[].concat(spec.code).some(c=>!HINT.test(c)&&!table.cols[c].some(v=>/^0\d/.test(v.trim())));
 // Best ways to match, each already run on the whole table so the counts shown are the real ones.
-const propose=(indexes,table)=>J().guess(indexes,table.cols).filter(g=>!g.spec.lon).map(g=>({...g,doubt:doubtful(table,g.spec)})).sort((a,b)=>a.doubt-b.doubt||b.score-a.score).slice(0,3).map(g=>{const ix=indexes.find(i=>i.layer===g.layer);const m=J().match(ix,table.cols,g.spec);const share=m.summary.matched/table.rows;return{layer:g.layer,spec:g.spec,match:m,share,doubt:g.doubt,sure:!g.doubt&&share>=.9}});
-const used=spec=>new Set([].concat(spec.code||[],spec.name||[],spec.parent||[]));
+// A good ZIP column says more than the state beside it.
+// Numbers that fit ZIP codes better than county codes are never trusted as county codes.
+const propose=(indexes,table)=>{const all=J().guess(indexes,table.cols).filter(g=>!g.spec.lon).map(g=>({...g,doubt:doubtful(table,g.spec)})),zips=all.filter(g=>g.spec.zip);for(const g of all)if(g.layer==='county'&&zips.some(z=>z.spec.zip===g.spec.code&&z.matched>g.matched))g.doubt=true;const zip=all.some(g=>g.spec.zip&&!g.doubt&&g.matched>=.9),late=g=>zip&&g.layer==='state'?1:0;return all.sort((a,b)=>a.doubt-b.doubt||late(a)-late(b)||b.score-a.score).slice(0,3).map(g=>{const ix=indexes.find(i=>i.layer===g.layer);const m=J().match(ix,table.cols,g.spec);const share=m.summary.matched/table.rows;return{layer:g.layer,spec:g.spec,match:m,share,doubt:g.doubt,sure:!g.doubt&&share>=.9}})};
+const used=spec=>new Set([].concat(spec.code||[],spec.zip||[],spec.name||[],spec.parent||[]));
 const valueColumns=(table,spec)=>{const u=used(spec);return table.names.filter(n=>!u.has(n)).map(n=>look(table,n))};
 // One value per place. combine: how to treat several rows for one place: undefined (must agree), 'sum' (counts only), 'mean', 'last'.
 // A column is read once, however many years share it (seen keeps it between years).
 const readColumn=(table,name,kind,blankAs)=>{kind=kind||look(table,name).kind;const raw=blankAs&&kind==='category'?table.cols[name].map(s=>s.trim()===''?blankAs:s):table.cols[name];
  const bad=[];const v=kind==='category'||kind==='text'?raw:raw.map((s,i)=>{const x=number(s);if(x===undefined){bad.push(i);return null}return x});return{kind,v,bad}};
+// a rate given for different ZIP codes of one county; the same ZIP listed again is only a repeat
+const severalZips=(m,v,kind)=>{if(!m.zip||kind!=='rate'&&kind!=='median')return false;const seen=new Map;for(let i=0;i<v.length;i++){const r=m.rows[i];if(r<0||v[i]===null)continue;const z=seen.get(r);if(z===undefined)seen.set(r,m.zips[i]);else if(z!==m.zips[i])return true}return false};
 const values=(ix,m,table,name,{kind,combine,blankAs,seen}={})=>{let c=seen&&seen.get(name);if(!c){c=readColumn(table,name,kind,blankAs);seen&&seen.set(name,c)}
  kind=c.kind;const v=c.v;let notNumbers=0;for(const i of c.bad)if(m.rows[i]>=0)notNumbers++;
  const n=new Int32Array(ix.n);for(const r of m.rows)if(r>=0)n[r]++;let many=0;for(const k of n)if(k>1)many++;
- if(many&&!combine){const first=new Array(ix.n);for(let i=0;i<v.length;i++){const r=m.rows[i];if(r<0||v[i]===null||v[i]==='')continue;if(first[r]===undefined)first[r]=v[i];else if(first[r]!==v[i])return{need:'combine',many,kind,choices:kind==='count'?['sum','last']:['last']}}}
+ if(many&&!combine){const first=new Array(ix.n);for(let i=0;i<v.length;i++){const r=m.rows[i];if(r<0||v[i]===null||v[i]==='')continue;if(first[r]===undefined)first[r]=v[i];else if(first[r]!==v[i]&&severalZips(m,v,kind))throw Error('Several of these ZIP codes are in one county, and a '+kind+' cannot be added up. If '+name+' can be added up, like orders or dollars, change it to a count above.');else if(first[r]!==v[i])return{need:'combine',many,kind,choices:kind==='count'?['sum','last']:['last']}}}
  const out=J().gather(ix,m,v,{kind,take:combine});let filled=0;for(const x of out)if(x!==null)filled++;return{kind,out,filled,many,notNumbers}};
 // Color classes with equal counts of places. Ties never split one value into two colors.
 const breaks=(out,k=5)=>{const s=out.filter(x=>typeof x==='number').sort((a,b)=>a-b);if(!s.length)return[];const b=[];for(let i=1;i<k;i++){const q=s[Math.floor(i*s.length/k)];if(q>s[0]&&q!==b[b.length-1])b.push(q)}return b};
 const classOf=(x,b)=>{let i=0;while(i<b.length&&x>=b[i])i++;return i};
-const report=(ix,m,table,limit=200)=>({...m.summary,uneven:table.uneven,codesFrom:m.codesFrom,missedRows:m.missed.slice(0,limit).map((r,i)=>({row:r+2,why:m.why[i],text:table.names.slice(0,4).map(n=>table.cols[n][r]).join(' | '),choices:(m.unclear.get(r)||[]).slice(0,8).map(p=>({place:p,label:(ix.full&&ix.full[p]||ix.name[p])+' ('+ix.id[p]+')'}))}))});
+const report=(ix,m,table,limit=200)=>({...m.summary,zip:!!m.zip,split:m.split||0,uneven:table.uneven,codesFrom:m.codesFrom,missedRows:m.missed.slice(0,limit).map((r,i)=>({row:r+2,why:m.why[i],text:table.names.slice(0,4).map(n=>table.cols[n][r]).join(' | '),choices:(m.unclear.get(r)||[]).slice(0,8).map(p=>({place:p,label:(ix.full&&ix.full[p]||ix.name[p])+' ('+ix.id[p]+')'}))}))});
 // A person settles one row that fit several places.
 const settle=(m,row,place)=>{const i=m.missed.indexOf(row);if(i<0)return false;m.rows[row]=place;m.how[row]=1;m.missed.splice(i,1);m.why.splice(i,1);m.unclear.delete(row);m.summary.matched++;m.summary.missed--;const u=m.unfilled.indexOf(place);if(u>=0){m.unfilled.splice(u,1);m.summary.places_without_data--}return true};
 // Points: a latitude and a longitude column (by name, with numbers that fit).
@@ -65,7 +69,7 @@ const choices=(table,spec)=>{const u=used(spec);if(spec.lon){u.add(spec.lon);u.a
  const out=[],inWide=new Set;for(const[stem,by]of groups){const years=Object.keys(by).map(Number).sort((a,b)=>a-b);if(years.length<2)continue;const l=years.map(y=>look(table,by[y]));if(!l.every(c=>c.numeric))continue;years.forEach(y=>inWide.add(by[y]));
   const name=stem.replace('#','').replace(/^[ _\-]+|[ _\-]+$/g,'')||'value';out.push({name,label:`${name}, ${years[0]} to ${years[years.length-1]}`,kind:look({cols:{[name]:years.flatMap(y=>table.cols[by[y]])}},name).kind,wide:by,years})}
  for(const n of free)if(!inWide.has(n)){const c=look(table,n);const years=yc?[...new Set(table.cols[yc].filter(isYear).map(Number))].sort((a,b)=>a-b):null;out.push({name:n,label:n,kind:c.kind,yearColumn:yc,years})}
- if(spec.lon)out.push({name:'rows',label:'how many rows fall in each place',kind:'count',count:true,yearColumn:yc,years:yc?[...new Set(table.cols[yc].filter(isYear).map(Number))].sort((a,b)=>a-b):null});
+ if(spec.lon||spec.zip)out.push({name:'rows',label:'how many rows fall in each place',kind:'count',count:true,yearColumn:yc,years:yc?[...new Set(table.cols[yc].filter(isYear).map(Number))].sort((a,b)=>a-b):null});
  return out};
 // One list of values per year (or a single list). A place never mixes years.
 const series=(ix,m,table,choice,{kind,combine,blankAs}={})=>{kind=kind||choice.kind;const times=choice.years&&choice.years.length?choice.years:[null];const outs=[];let notNumbers=0,need=null,noYear=0;
